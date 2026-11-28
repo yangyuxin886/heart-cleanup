@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#160d2b" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="心碎净化：把脱敏垃圾短信拼成动漫风心形，并通过点击、碎裂与光效模拟清理。纯前端演示，不读取或删除真实短信。" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>心碎净化 · 垃圾短信清理演示</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+    <div class="app-shell" id="app">
+      <header class="topbar">
+        <div class="top-line">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>SPAM HEART SANCTUARY</p>
+          <button
+            class="sound-button"
+            id="soundToggle"
+            type="button"
+            aria-pressed="false"
+            aria-label="开启音效"
+          >
+            <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.2h3.2L12 5.4v13.2l-4.8-3.8H4z" />
+              <path class="sound-wave sound-wave-one" d="M15.2 8.5c1.2 1.9 1.2 5.1 0 7" />
+              <path class="sound-wave sound-wave-two" d="M17.8 6.2c2.3 3.3 2.3 8.3 0 11.6" />
+              <path class="sound-slash" d="M15 9l5 6M20 9l-5 6" />
+            </svg>
+            <span id="soundText">音效关</span>
+          </button>
+        </div>
+
+        <div class="title-row">
+          <div class="title-copy">
+            <h1><span class="title-accent">心碎</span><span class="title-plain">净化</span></h1>
+            <p class="subtitle">把垃圾短信，变成一场粉色流星雨。</p>
+          </div>
+          <div class="count-badge" id="countBadge" aria-label="待清理 24 条">
+            <span class="count-label">待清理</span>
+            <span class="count-value"><strong id="remainingCount">24</strong><span>条</span></span>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <p class="disclaimer">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2.8 16 5v4.2c0 3.5-2.3 6.5-6 8-3.7-1.5-6-4.5-6-8V5z" />
+              <path d="m7.4 9.9 1.7 1.7 3.6-3.8" />
+            </svg>
+            本页仅做演示，不会读取或删除您的短信。
+          </p>
+          <p class="status-line"><span class="status-light"></span><span id="statusText">心形呼吸中</span></p>
+        </div>
+      </header>
+
+      <main class="main-stage">
+        <section class="stage" id="stage" aria-label="垃圾短信心形舞台">
+          <div class="stage-halo" aria-hidden="true"></div>
+
+          <svg
+            class="heart-aura"
+            id="heartAura"
+            viewBox="-18.5 -14 37 33"
+            role="presentation"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="auraGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff94cc" />
+                <stop offset="48%" stop-color="#b991ff" />
+                <stop offset="100%" stop-color="#72dfff" />
+              </linearGradient>
+              <radialGradient id="auraFill" cx="50%" cy="45%" r="62%">
+                <stop offset="0%" stop-color="#ff9bd3" stop-opacity=".18" />
+                <stop offset="62%" stop-color="#a485ff" stop-opacity=".1" />
+                <stop offset="100%" stop-color="#7ee4ff" stop-opacity="0" />
+              </radialGradient>
+              <filter id="auraBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation=".55" />
+              </filter>
+              <filter id="auraGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation=".18" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <path class="aura-fill" id="auraFillPath" fill="url(#auraFill)" />
+            <path
+              class="aura-line aura-line-blur"
+              id="auraLineBlur"
+              fill="none"
+              stroke="url(#auraGradient)"
+              stroke-width=".22"
+              filter="url(#auraBlur)"
+            />
+            <path
+              class="aura-line"
+              id="auraLine"
+              fill="none"
+              stroke="url(#auraGradient)"
+              stroke-width=".06"
+              stroke-dasharray=".35 1.2"
+              filter="url(#auraGlow)"
+            />
+          </svg>
+
+          <div class="core-glow" aria-hidden="true"></div>
+          <div class="sparkle-field" id="sparkleField" aria-hidden="true"></div>
+          <div
+            class="heart"
+            id="heart"
+            role="group"
+            aria-label="由 24 条脱敏垃圾短信组成的心形"
+          ></div>
+
+          <svg
+            class="crack-layer"
+            id="crackLayer"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path class="crack-line crack-main" d="M50 17 47 30 54 39 49 53 56 66 50 84" />
+            <path class="crack-line crack-a" d="M49 42 36 33 27 25" />
+            <path class="crack-line crack-b" d="M54 48 67 37 77 33" />
+            <path class="crack-line crack-c" d="M51 58 36 65 24 63" />
+            <path class="crack-line crack-d" d="M53 63 64 74 76 78" />
+            <path class="crack-line crack-e" d="M38 34 34 46 26 51" />
+            <path class="crack-line crack-f" d="M66 38 61 49 70 56" />
+            <path class="crack-line crack-g" d="M45 69 40 82" />
+            <path class="crack-line crack-h" d="M57 76 63 85" />
+          </svg>
+
+          <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+          <div class="purify-flash" id="purifyFlash" aria-hidden="true"></div>
+          <p class="stage-hint" id="stageHint">轻点任意气泡，可单独净化</p>
+
+          <div class="complete-screen" id="completeScreen" hidden>
+            <div class="complete-card">
+              <div class="complete-art" aria-hidden="true">
+                <svg viewBox="0 0 180 160">
+                  <defs>
+                    <linearGradient id="cleanHeartGradient" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fff5fc" />
+                      <stop offset="45%" stop-color="#ffc5e7" />
+                      <stop offset="100%" stop-color="#a99aff" />
+                    </linearGradient>
+                    <radialGradient id="cleanHeartGlow">
+                      <stop offset="0%" stop-color="#ffb8e0" stop-opacity=".65" />
+                      <stop offset="100%" stop-color="#9d89ff" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="90" cy="82" r="70" fill="url(#cleanHeartGlow)" />
+                  <path
+                    class="complete-heart-shape"
+                    d="M90 133C42 101 28 75 39 55c9-18 39-17 51 4 12-21 42-22 51-4 11 20-3 46-51 78Z"
+                    fill="url(#cleanHeartGradient)"
+                  />
+                  <path
+                    class="complete-heart-shine"
+                    d="M57 54c6-11 22-12 31 0"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    opacity=".55"
+                  />
+                  <path d="M73 81c3-4 7-4 10 0" fill="none" stroke="#5b3e7c" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M99 81c3-4 7-4 10 0" fill="none" stroke="#5b3e7c" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M84 93c4 6 10 6 14 0" fill="none" stroke="#5b3e7c" stroke-width="3.5" stroke-linecap="round" />
+                  <ellipse cx="64" cy="90" rx="6" ry="3.5" fill="#ff94be" opacity=".55" />
+                  <ellipse cx="117" cy="90" rx="6" ry="3.5" fill="#ff94be" opacity=".55" />
+                  <g class="art-sparkles" fill="#fff8cd">
+                    <path d="M34 38l2.4 6.2L43 47l-6.6 2.8L34 56l-2.4-6.2L25 47l6.6-2.8z" />
+                    <path d="M145 53l1.8 4.8 5 2-5 2.2-1.8 4.8-1.8-4.8-5-2.2 5-2z" />
+                    <path d="M139 117l1.4 3.8 4 1.7-4 1.8-1.4 3.7-1.5-3.7-4-1.8 4-1.7z" />
+                    <circle cx="45" cy="111" r="2.5" />
+                    <circle cx="124" cy="30" r="2" />
+                  </g>
+                </svg>
+              </div>
+              <p class="complete-kicker">PURE HEART</p>
+              <h2>已完成 · 清理 <span id="completeCount">24</span> 条垃圾短信</h2>
+              <p class="complete-copy">心里干净啦，愿今天只收到好消息。</p>
+              <div class="complete-actions">
+                <button class="secondary-button" id="restartBtn" type="button">
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M15.8 7.2A6.2 6.2 0 1 0 16 11" />
+                    <path d="M16 3.6v4.1h-4.1" />
+                  </svg>
+                  再来一次
+                </button>
+                <button class="primary-button compact" id="exportBtn" type="button">
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 2.8v9.4M6.2 8.6 10 12.4l3.8-3.8" />
+                    <path d="M4 13.8v2.5h12v-2.5" />
+                  </svg>
+                  <span id="exportLabel">导出待删清单</span>
+                </button>
+              </div>
+              <p class="complete-note">导出后请前往短信 App 手动删除；本页没有改动系统短信。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="bottom-dock" id="bottomDock">
+        <div class="dock-copy">
+          <span class="dock-kicker">READY TO HEAL</span>
+          <span class="dock-caption" id="dockCaption">让心形替你承受这些打扰</span>
+        </div>
+        <button class="primary-button clean-button" id="cleanAll" type="button">
+          <span class="button-shine" aria-hidden="true"></span>
+          <span class="button-heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 20C5.7 15.9 3.3 12.3 4.3 8.9c.9-3.2 4.9-3.3 7.7-.6 2.8-2.7 6.8-2.6 7.7.6 1 3.4-1.4 7-7.7 11.1Z" />
+            </svg>
+          </span>
+          <span class="button-label" id="cleanAllLabel">净化这些垃圾短信</span>
+          <span class="button-arrow" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M4 10h11M11 6l4 4-4 4" /></svg>
+          </span>
+        </button>
+        <div class="dock-secondary">
+          <button class="ghost-button" id="openImport" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" />
+              <path d="M3.6 13.4V16h12.8v-2.6" />
+            </svg>
+            导入 / 替换短信
+          </button>
+          <span class="dock-note">仅本机内存 · 刷新即复位</span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="drawer-scrim" id="drawerScrim" hidden></div>
+    <aside
+      class="import-drawer"
+      id="importDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+      aria-hidden="true"
+      inert
+    >
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <div>
+          <p class="drawer-kicker">BRING YOUR OWN SPAM</p>
+          <h2 id="drawerTitle">导入垃圾短信</h2>
+        </div>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭导入面板">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+
+      <div class="import-tabs" role="tablist" aria-label="导入方式">
+        <button
+          class="import-tab is-active"
+          id="tabPaste"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelPaste"
+          data-tab="paste"
+        >
+          粘贴文本
+        </button>
+        <button
+          class="import-tab"
+          id="tabJson"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelJson"
+          data-tab="json"
+          tabindex="-1"
+        >
+          JSON
+        </button>
+        <button
+          class="import-tab"
+          id="tabSample"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelSample"
+          data-tab="sample"
+          tabindex="-1"
+        >
+          示例数据
+        </button>
+      </div>
+
+      <div class="tab-panels">
+        <section class="tab-panel" id="panelPaste" role="tabpanel" aria-labelledby="tabPaste">
+          <p class="field-note">
+            每行一条短信，格式为 <code>发送号|内容</code> 或仅填写内容。空行会忽略，单条内容最多 200 字、总计 200 条。
+          </p>
+          <label class="sr-only" for="textInput">粘贴短信文本</label>
+          <textarea
+            id="textInput"
+            rows="7"
+            spellcheck="false"
+            placeholder="1069****|低息额度已到账，点击领取&#10;955**|积分即将清零，请尽快兑换&#10;您的快件因地址异常滞留，请核实"
+          ></textarea>
+          <button class="primary-button drawer-action" id="importTextBtn" type="button">导入并生成心形</button>
+        </section>
+
+        <section
+          class="tab-panel"
+          id="panelJson"
+          role="tabpanel"
+          aria-labelledby="tabJson"
+          hidden
+        >
+          <p class="field-note">
+            粘贴 <code>sms</code> 数组，每项含 <code>sender</code>、<code>content</code>，可选
+            <code>tag</code>（spam / promo / fraud）与 <code>at</code>。
+          </p>
+          <label class="sr-only" for="jsonInput">粘贴 JSON 数组</label>
+          <textarea
+            id="jsonInput"
+            rows="7"
+            spellcheck="false"
+            placeholder='[{"sender":"1069****","content":"低息额度已到账","tag":"promo","at":"今天 09:30"}]'
+          ></textarea>
+          <button class="primary-button drawer-action" id="importJsonBtn" type="button">解析并生成心形</button>
+        </section>
+
+        <section
+          class="tab-panel sample-panel"
+          id="panelSample"
+          role="tabpanel"
+          aria-labelledby="tabSample"
+          hidden
+        >
+          <div class="sample-orb" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M32 52C17 42 12 32 15 24c3-8 13-8 17-1 4-7 14-7 17 1 3 8-2 18-17 28Z" />
+              <path d="M24 27c3-5 9-5 12 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" />
+            </svg>
+          </div>
+          <h3>回到 24 条脱敏示例</h3>
+          <p>无需联网，立即恢复默认的贷款、中奖、刷单、博彩、快递异常等演示短信。</p>
+          <button class="primary-button drawer-action" id="restoreSampleBtn" type="button">恢复示例数据</button>
+        </section>
+      </div>
+      <p class="drawer-footnote">粘贴内容只保存在当前页面内存中，不会上传；刷新页面即清除。</p>
+    </aside>
+
+    <div class="sr-only" id="liveStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
